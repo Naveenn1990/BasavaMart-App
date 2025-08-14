@@ -210,9 +210,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 2,
   },
-  backButton: {
-    padding: 8,
-  },
+backButton: {
+  marginRight: 12,
+  padding: 6,
+  borderRadius: 8,
+  backgroundColor: 'rgba(255,255,255,0.1)',
+},
   backIcon: {
     width: 24,
     height: 24,

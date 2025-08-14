@@ -38,12 +38,7 @@ const FilteredProducts = () => {
     const token = await AsyncStorage.getItem('Token');
     try {
       const response = await api.get(
-        `/product/getproductbybrand/${brand}/${category}/${subcategory}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
+        `/product/getproductbybrand`,
       );
       setProducts(response.data);
     } catch (error) {
@@ -68,7 +63,7 @@ const FilteredProducts = () => {
         <TouchableOpacity
           onPress={() => navigation.goBack()}
           style={styles.backButton}>
-          <Icon name="arrow-back" size={24} color="#000" />
+          <Icon name="arrow-back" size={24} color="#fff" />
         </TouchableOpacity>
         <View style={styles.headerTextContainer}>
           <Text style={styles.headerTitle}>{brandName}</Text>
@@ -79,7 +74,7 @@ const FilteredProducts = () => {
       </View>
       {products.length === 0 ? (
         <View style={styles.emptyContainer}>
-          <Icon name="basket-outline" size={80} color="#CCCCCC" />
+          <Icon name="basket-outline" size={80} color="#fff" />
           <Text style={styles.emptyTitle}>No Products Found</Text>
           <Text style={styles.emptyDescription}>
             We couldn't find any products matching your criteria
@@ -149,12 +144,16 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    justifyContent: 'flex-start',
+    padding: 10,
+    backgroundColor: '#ED8019',
+    elevation: 3,
   },
   backButton: {
-    padding: 8,
+    marginRight: 12,
+    padding: 6,
+    borderRadius: 8,
+    backgroundColor: 'rgba(255,255,255,0.1)',
   },
   headerTextContainer: {
     marginLeft: 16,
@@ -162,10 +161,11 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 20,
     fontWeight: 'bold',
+    color: 'white',
   },
   headerSubtitle: {
     fontSize: 14,
-    color: '#666',
+    color: 'white',
     marginTop: 4,
   },
   productsContainer: {

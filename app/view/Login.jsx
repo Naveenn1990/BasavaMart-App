@@ -6,6 +6,8 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import {useNavigation} from '@react-navigation/native';
 import api from '../utils/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import logo from './../assets/logo1.png';
+import {Image} from 'react-native-svg';
 
 const Login = () => {
   const navigation = useNavigation();
@@ -64,7 +66,14 @@ const Login = () => {
       keyboardShouldPersistTaps="handled"
       extraScrollHeight={50}
       enableOnAndroid={true}>
+        
       <View style={styles.innerContainer}>
+        <Image
+          source={require('../assets/logo1.png')}
+          style={styles.brandImage}
+          resizeMode="contain"
+        />
+
         <Text style={styles.title}>Sign in to Basavamart</Text>
         {errors.form ? (
           <View style={styles.errorContainer}>
@@ -134,6 +143,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#f0f2f5',
     paddingVertical: 20,
+  },
+   logo: {
+    width: 120,
+    height: 60,
+    resizeMode: 'contain',
   },
   innerContainer: {
     padding: 20,

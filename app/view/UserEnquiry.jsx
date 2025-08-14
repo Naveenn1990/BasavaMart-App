@@ -137,9 +137,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#e0e0e0',
   },
-  backButton: {
-    padding: 8,
-  },
+backButton: {
+  marginRight: 12,
+  padding: 6,
+  borderRadius: 8,
+  backgroundColor: 'rgba(255,255,255,0.1)',
+},
   headerTitle: {
     fontSize: 20,
     fontWeight: '600',

@@ -270,7 +270,7 @@ const ProductDetails = ({navigation, route}) => {
         <TouchableOpacity
           onPress={() => navigation.goBack()}
           style={styles.backButton}>
-          <Icon name="arrow-back" size={24} color="#2c3e50" />
+          <Icon name="arrow-back" size={24} color="#fff" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{product.productName}</Text>
       </View>
@@ -481,20 +481,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 15,
-    backgroundColor: 'rgba(255,255,255,0.9)',
+    // backgroundColor: 'rgba(255,255,255,0.9)',
+    backgroundColor: '#ED8019',
     shadowColor: '#000',
     shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
   },
-  backButton: {
-    marginRight: 15,
-  },
+backButton: {
+  marginRight: 12,
+  padding: 6,
+  borderRadius: 8,
+  backgroundColor: 'rgba(255,255,255,0.1)',
+},
   headerTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#2c3e50',
+    color: '#fff',
   },
   imageContainer: {
     alignItems: 'center',
@@ -504,7 +508,7 @@ const styles = StyleSheet.create({
     width: width * 0.9,
     height: 300,
     borderRadius: 15,
-    resizeMode: 'cover',
+    resizeMode: 'contain',
   },
   thumbnailContainer: {
     marginTop: 10,
@@ -516,6 +520,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 5,
     borderRadius: 10,
     opacity: 0.6,
+    resizeMode: 'contain',
   },
   selectedThumbnail: {
     opacity: 1,
@@ -651,10 +656,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 10,
+    width:'100%'
   },
   specLabel: {
     marginLeft: 10,
     color: '#2c3e50',
+    width:'100%'
+
   },
   videoLinkContainer: {
     flexDirection: 'row',

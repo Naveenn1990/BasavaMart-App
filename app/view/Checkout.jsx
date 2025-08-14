@@ -339,9 +339,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#f5f5f5',
     elevation: 2,
   },
-  backButton: {
-    marginRight: 15,
-  },
+backButton: {
+  marginRight: 12,
+  padding: 6,
+  borderRadius: 8,
+  backgroundColor: 'rgba(255,255,255,0.1)',
+},
   headerTitle: {
     fontSize: 18,
     fontWeight: 'bold',

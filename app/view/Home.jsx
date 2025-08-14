@@ -110,6 +110,7 @@ const Home = () => {
     fetchBanners();
   }, []);
 
+
   const renderBanner = () => (
     <View style={styles.bannerContainer}>
       <Carousel
@@ -235,7 +236,7 @@ const Home = () => {
           <BestSeller />
           <RecentlyAdded />
         </LinearGradient>
-        <LinearGradient
+        {/* <LinearGradient
           colors={['#f6f6f6', '#e0e0e0']}
           style={styles.contactSection}>
           <Text style={styles.contactTitle}>Contact Us</Text>
@@ -246,7 +247,7 @@ const Home = () => {
               Address: 123 E-commerce Street, Tech City
             </Text>
           </View>
-        </LinearGradient>
+        </LinearGradient> */}
       </ScrollView>
     </>
   );

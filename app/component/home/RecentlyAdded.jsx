@@ -31,9 +31,7 @@ const RecentlyAdded = () => {
   const fetchProducts = async () => {
     const token = await AsyncStorage.getItem('Token');
     try {
-      const response = await api.get('/product/getproductbyroles', {
-        headers: {Authorization: `Bearer ${token}`},
-      });
+      const response = await api.get('/product/getUserProduct');
       setProducts(response.data);
     } catch (error) {
       console.log(error);
@@ -44,6 +42,9 @@ const RecentlyAdded = () => {
   useEffect(() => {
     fetchProducts();
   }, []);
+
+  const limitedProducts = products.slice(0, 6);
+
   const renderSkeleton = () => (
     <ContentLoader viewBox="0 0 150 180">
       <Rect x="10" y="10" rx="8" ry="8" width="80" height="80" />
@@ -57,7 +58,7 @@ const RecentlyAdded = () => {
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>New Arrivals</Text>
         <TouchableOpacity onPress={() => navigation.navigate('Shop')}>
-          <Icon name="arrow-forward" size={24} color="#333" />
+          <Icon name="arrow-forward" size={24} color="white" />
         </TouchableOpacity>
       </View>
       {loading ? (
@@ -74,7 +75,7 @@ const RecentlyAdded = () => {
         />
       ) : (
         <FlatList
-          data={products}
+          data={limitedProducts}
           renderItem={({item}) => (
             <View style={styles.recentProduct}>
               <Image
@@ -118,20 +119,19 @@ const styles = StyleSheet.create({
   sectionContainer: {
     marginBottom: 20,
     borderRadius: 15,
-    paddingVertical: 6,
-    paddingHorizontal: 9,
   },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 15,
+    padding: 10,
     marginBottom: 10,
+    backgroundColor:'#ED8019',
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#333',
+    color: 'white',
   },
   recentProduct: {
     flex: 1,

@@ -16,9 +16,7 @@ const BestSeller = () => {
   const fetchProducts = async () => {
     const token = await AsyncStorage.getItem('Token');
     try {
-      const response = await api.get('/product/getproductbyroles', {
-        headers: {Authorization: `Bearer ${token}`},
-      });
+      const response = await api.get('/product/getUserProduct');
       setProducts(response.data);
     } catch (error) {
       console.log(error);
@@ -68,7 +66,7 @@ const BestSeller = () => {
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>Best Sellers</Text>
         <TouchableOpacity onPress={() => navigation.navigate('Shop')}>
-          <Icon name="arrow-forward" size={24} color="#333" />
+          <Icon name="arrow-forward" size={24} color="white" />
         </TouchableOpacity>
       </View>
       {loading
@@ -132,20 +130,22 @@ const styles = StyleSheet.create({
   sectionContainer: {
     marginBottom: 20,
     borderRadius: 15,
-    paddingVertical: 6,
-    paddingHorizontal: 9,
+    // paddingVertical: 6,
+    // paddingHorizontal: 9,
   },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 15,
+    padding: 10,
     marginBottom: 10,
+    backgroundColor:'#ED8019',
+    marginTop:15
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#333',
+    color: 'white',
   },
   bestSellerRow: {
     flexDirection: 'row',
@@ -172,6 +172,7 @@ const styles = StyleSheet.create({
     height: 99,
     borderRadius: 10,
     marginBottom: 10,
+    resizeMode: 'contain',
   },
   bestSellerName: {
     fontSize: 14,

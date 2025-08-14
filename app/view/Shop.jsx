@@ -17,6 +17,7 @@ import {useSelector} from 'react-redux';
 import {selectCartLength} from '../redux/slices/cartReducer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useRoute} from '@react-navigation/native';
+import axios from 'axios';
 
 const BASE_URL = 'https://basavamart.in/';
 
@@ -36,10 +37,29 @@ const Shop = ({navigation}) => {
   const [brands, setBrands] = useState([]);
   const [categories, setCategories] = useState([]);
   const [subcategories, setSubcategories] = useState([]);
-  // const route = useRoute();
-  // const {query} = route.params || '';
+  const [user, setUser] = useState();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   const cartLength = useSelector(selectCartLength);
+
+  const [authToken, setAuthToken] = useState(null);
+
+useEffect(() => {
+  const loadAuthData = async () => {
+    const token = await AsyncStorage.getItem('Token');
+    const userId = await AsyncStorage.getItem('User');
+    setAuthToken(token);
+     if (token && userId) {
+        const response = await axios.get(
+          `https://basavamart.in/api/auth/getuserbyid/${userId}`,
+        );
+        setUser(response.data);
+      }
+
+  };
+  loadAuthData();
+}, []);
+
 
   // Clear all filters function
   const clearAllFilters = () => {
@@ -55,9 +75,6 @@ const Shop = ({navigation}) => {
       const searchMatch = product?.productName
         .toLowerCase()
         .includes(searchText.toLowerCase());
-      // const searchMatch1 = product?.productName
-      //   .toLowerCase()
-      //   .includes(query?.toLowerCase());
       const brandMatch =
         selectedBrands.length === 0 ||
         selectedBrands.includes(product?.brand?.name);
@@ -85,14 +102,40 @@ const Shop = ({navigation}) => {
       return 0;
     });
 
+  const token = AsyncStorage.getItem('Token');
+  const userId = AsyncStorage.getItem('User');
+
+  console.log('token', token);
+  console.log('userId', userId);
+
+  const fetchUser = async () => {
+    try {
+      const token = await AsyncStorage.getItem('Token');
+      const userId = await AsyncStorage.getItem('User');
+      console.log('user id.............', userId);
+      if (token && userId) {
+        const response = await axios.get(
+          `https://basavamart.in/api/auth/getuserbyid/${userId}`,
+        );
+        setUser(response.data);
+        setIsLoggedIn(true);
+      } else {
+        setIsLoggedIn(false);
+      }
+    } catch (error) {
+      console.error('Error fetching user:', error);
+      setIsLoggedIn(false);
+    }
+  };
+
+  console.log('user..........................', user);
+  console.log("token..........................",token)
+  // console.log('userid..........................',userId)
+
   const fetchProducts = async () => {
     const token = await AsyncStorage.getItem('Token');
     try {
-      const response = await api.get('/product/getproductbyroles', {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await api.get('/product/getProduct');
       setProducts(response.data);
     } catch (error) {
       console.log(error);
@@ -128,13 +171,22 @@ const Shop = ({navigation}) => {
     fetchBrands();
     fetchCategories();
     fetchSubCategories();
+   
   }, []);
+
+  // useEffect(() => {
+  //   fetchUser();
+  // }, [authToken]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     await fetchProducts();
     setRefreshing(false);
   }, []);
+
+  const handleGoBack = () => {
+    navigation.goBack();
+  };
 
   const renderFilterChips = () => {
     const chips = [];
@@ -188,35 +240,50 @@ const Shop = ({navigation}) => {
   // Render product cards in a 2-column grid
   const renderProductGrid = () => (
     <View style={styles.productGridContainer}>
-      {filteredProducts.map(product => (
-        <TouchableOpacity
-          key={product._id}
-          style={styles.productCardContainer}
-          onPress={() => {
-            if (product?.available === 'Yes') {
-              navigation.navigate('ProductDetails', {productId: product._id});
-            } else {
-              navigation.navigate('Enquiry');
-            }
-          }}>
-          <Image
-            source={{
-              uri: product.images
-                ? `${BASE_URL}${product.images[0]}`
-                : require('../assets/placeholder.png'),
-            }}
-            style={styles.productImage}
-          />
-          <View style={styles.productDetails}>
-            <Text style={styles.productName} numberOfLines={2}>
-              {product?.productName}
-            </Text>
-            <Text style={styles.productPrice}>
-              ₹{product?.variants[0]?.finalPrice.toFixed(2)}
-            </Text>
-          </View>
-        </TouchableOpacity>
-      ))}
+      {filteredProducts
+        .filter(item => {
+          const itemAccess = item.access?.toLowerCase();
+          const userRole = authToken ?  user?.role : 'user';
+          // const userRole = 'specialmember';
+
+          if (userRole === 'user') {
+            return itemAccess === 'user';
+          } else if (userRole === 'member') {
+            return itemAccess === 'user' || itemAccess === 'member';
+          } else if (userRole === 'specialmember') {
+            return itemAccess === 'specialmember';
+          }
+          return false;
+        })
+        .map(product => (
+          <TouchableOpacity
+            key={product._id}
+            style={styles.productCardContainer}
+            onPress={() => {
+              if (product?.available === 'Yes') {
+                navigation.navigate('ProductDetails', {productId: product._id});
+              } else {
+                navigation.navigate('Enquiry');
+              }
+            }}>
+            <Image
+              source={{
+                uri: product.images
+                  ? `${BASE_URL}${product.images[0]}`
+                  : require('../assets/placeholder.png'),
+              }}
+              style={styles.productImage}
+            />
+            <View style={styles.productDetails}>
+              <Text style={styles.productName} numberOfLines={2}>
+                {product?.productName}
+              </Text>
+              <Text style={styles.productPrice}>
+                ₹{product?.variants[0]?.finalPrice.toFixed(2)}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        ))}
     </View>
   );
 
@@ -269,7 +336,7 @@ const Shop = ({navigation}) => {
                         : [...prev, brand.name],
                     );
                   }}>
-                  <Text>{brand.name}</Text>
+                  <Text style={styles.filterOptionText}>{brand.name}</Text>
                   {selectedBrands.includes(brand.name) && <Text>✓</Text>}
                 </TouchableOpacity>
               ))}
@@ -284,7 +351,7 @@ const Shop = ({navigation}) => {
                   setSelectedCategory(category.name);
                   setSelectedSubcategory(null);
                 }}>
-                <Text>{category.name}</Text>
+                <Text style={styles.filterOptionText}>{category.name}</Text>
                 {selectedCategory === category.name && <Text>✓</Text>}
               </TouchableOpacity>
             ))}
@@ -382,11 +449,19 @@ const Shop = ({navigation}) => {
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Shop</Text>
+        <View style={styles.header}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.backButton}>
+            <Icon name="arrow-back" size={24} color="#fff" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Shop</Text>
+        </View>
+
         <TouchableOpacity
           onPress={() => navigation.navigate('Cart')}
           style={styles.iconContainer}>
-          <Icon name="cart" size={27} />
+          <Icon name="cart" size={27} color="white" />
           <View style={styles.cartBadge}>
             <Text style={styles.cartBadgeText}>{cartLength}</Text>
           </View>
@@ -454,17 +529,28 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
   },
+  backButton: {
+  marginRight: 12,
+  padding: 6,
+  borderRadius: 8,
+  backgroundColor: 'rgba(255,255,255,0.1)',
+},
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     padding: 6,
-    backgroundColor: '#f8f8f8',
+    // backgroundColor: '#f8f8f8',
+    backgroundColor: '#ED8019',
+
     alignItems: 'center',
     paddingHorizontal: 21,
   },
   headerTitle: {
     fontSize: 27,
     fontWeight: 'bold',
+    backgroundColor: '#ED8019',
+    color: 'white',
+    letterSpacing: 1,
   },
   iconContainer: {
     position: 'relative',
@@ -516,6 +602,7 @@ const styles = StyleSheet.create({
   actionButtonText: {
     marginTop: 5,
     fontSize: 12,
+    width: 35,
   },
   chipScrollView: {
     paddingHorizontal: 10,
@@ -529,17 +616,17 @@ const styles = StyleSheet.create({
     marginRight: 5,
     height: 30,
     justifyContent: 'center',
-    marginBottom: 6,
+    marginBottom: 20,
   },
   clearFilterChip: {
     backgroundColor: '#ff6b6b',
     borderRadius: 15,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    marginRight: 5,
+    marginRight: 10,
     height: 30,
     justifyContent: 'center',
-    marginBottom: 6,
+    marginBottom: 15,
   },
   chipText: {
     fontSize: 12,
@@ -551,13 +638,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   productCardContainer: {
-    // width: '48%',
-    // marginBottom: 10,
-    // borderWidth: 1,
-    // borderColor: '#ddd',
-    // borderRadius: 10,
-    // overflow: 'hidden',
-    // padding: 6,
     width: '48%',
     margin: '1%',
     backgroundColor: '#fff',
@@ -574,8 +654,8 @@ const styles = StyleSheet.create({
   },
   productImage: {
     width: '100%',
-    height: 200,
-    resizeMode: 'cover',
+    height: 120,
+    resizeMode: 'contain',
   },
   productDetails: {
     padding: 10,
@@ -586,8 +666,8 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   productPrice: {
-    color: '#888',
-    fontSize: 12,
+    color: '#ED8019',
+    fontSize: 16,
   },
   modalContainer: {
     flex: 1,
@@ -626,10 +706,15 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#ddd',
   },
+  filterOptionText: {
+    fontSize: 14,
+    width: '100%',
+  },
   sectionTitle: {
     fontWeight: 'bold',
     padding: 15,
-    backgroundColor: '#f8f8f8',
+    backgroundColor: '#F17D01',
+    color: 'white',
   },
   modalButtonContainer: {
     flexDirection: 'row',
@@ -651,7 +736,7 @@ const styles = StyleSheet.create({
   applyButton: {
     flex: 1,
     padding: 15,
-    backgroundColor: '#007bff',
+    backgroundColor: '#ED8019',
     borderRadius: 10,
     alignItems: 'center',
   },

@@ -18,7 +18,7 @@ import {
 } from '../redux/slices/cartReducer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {removeItem as removeItemFromLocalState} from '../redux/slices/cartReducer';
-
+import {ArrowLeft} from 'lucide-react-native';
 
 const BASE_URL = 'https://basavamart.in/';
 
@@ -42,6 +42,10 @@ const Cart = () => {
     if (token) {
       dispatch(updateItemQuantity({token, itemId: id, newQuantity}));
     }
+  };
+
+    const handleGoBack = () => {
+    navigation.goBack();
   };
 
   // Calculate total price
@@ -113,7 +117,14 @@ const Cart = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.cartTitle}>My Cart</Text>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={handleGoBack} style={styles.backButton}>
+          <ArrowLeft size={24} color="#fff" />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>
+          <Text style={styles.cartTitle}>My Cart</Text>
+        </Text>
+      </View>
       <FlatList
         data={cartItems}
         renderItem={renderCartItem}
@@ -148,11 +159,27 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F5F5F5',
   },
+   header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    padding: 10,
+    backgroundColor: '#ED8019',
+    elevation: 3,
+  },
+  backButton: {
+    marginRight: 12,
+    padding: 6,
+    borderRadius: 8,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+  },
   cartTitle: {
     fontSize: 24,
     fontWeight: 'bold',
     textAlign: 'center',
     padding: 15,
+    backgroundColor: '#ED8019',
+    color: 'white',
   },
   cartItemContainer: {
     flexDirection: 'row',
@@ -173,6 +200,7 @@ const styles = StyleSheet.create({
     height: 80,
     borderRadius: 10,
     marginRight: 15,
+    resizeMode: 'contain',
   },
   itemDetails: {
     flex: 1,

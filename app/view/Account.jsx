@@ -20,11 +20,13 @@ import {
   Phone,
 } from 'lucide-react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import {useNavigation} from '@react-navigation/native';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import api from '../utils/api';
 import {ScrollView} from 'react-native-gesture-handler';
 import axios from 'axios';
+import {Image} from 'react-native-svg';
+
 
 const Account = () => {
   const navigation = useNavigation();
@@ -37,7 +39,7 @@ const Account = () => {
   });
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
-  const token =  AsyncStorage.getItem('Token');
+  const token = AsyncStorage.getItem('Token');
 
   // Menu items
   const menuItems = [
@@ -62,6 +64,7 @@ const Account = () => {
       onPress: async () => {
         try {
           await AsyncStorage.removeItem('Token');
+          await AsyncStorage.removeItem('User');
           setIsLoggedIn(false);
           setUser({});
         } catch (error) {
@@ -74,17 +77,36 @@ const Account = () => {
   const [userData, setUserData] = useState({});
 
   // Fetch User
+  // const fetchUser = async () => {
+  //   try {
+  //     const token = await AsyncStorage.getItem('Token');
+  //     const user = await AsyncStorage.getItem('User');
+  //     console.log('fetching executing...............');
+  //     if (token) {
+  //       console.log('fetching token...............', token);
+  //       const response = await axios.get(
+  //         `https://basavamart.in/api/auth/getuserbyid/${user}`,
+  //       );
+  //       console.log('user response.................', response);
+  //       setUser(response.data);
+  //       setIsLoggedIn(true);
+  //     } else {
+  //       setIsLoggedIn(false);
+  //     }
+  //   } catch (error) {
+  //     console.error('Error fetching user:', error);
+  //     setIsLoggedIn(false);
+  //   }
+  // };
+
   const fetchUser = async () => {
     try {
       const token = await AsyncStorage.getItem('Token');
-      const user = await AsyncStorage.getItem('User');
-      console.log('fetching executing...............');
-      if (token) {
-        console.log('fetching token...............', token);
+      const userId = await AsyncStorage.getItem('User');
+      if (token && userId) {
         const response = await axios.get(
-          `https://basavamart.in/api/auth/getuserbyid/${user}`,
+          `https://basavamart.in/api/auth/getuserbyid/${userId}`,
         );
-        console.log('user response.................', response);
         setUser(response.data);
         setIsLoggedIn(true);
       } else {
@@ -112,35 +134,61 @@ const Account = () => {
   };
 
   // Handle Login
+  // const handleLogin = async () => {
+  //   if (validateForm()) {
+  //     try {
+  //       const response = await api.post('/auth/login', formData);
+  //       console.log('login response.................', response);
+  //       if (response.status === 200) {
+  //         const token = response.data.token;
+  //         await AsyncStorage.setItem('Token', token);
+  //         await AsyncStorage.setItem('User', response?.data?.user?.id);
+  //         setErrors({});
+  //         // fetchUser();
+  //         setUserData(response.data.user);
+  //         setIsLoggedIn(true);
+
+  //         console.log('fetching executing...............');
+  //         if (token) {
+  //           console.log('fetching token...............', token);
+
+  //           const response = await axios.get(
+  //             `https://basavamart.in/api/auth/getuserbyid/${response?.data?.user?.id}`,
+  //           );
+  //           console.log('user response.................', response);
+  //           setUser(response.data);
+  //           setIsLoggedIn(true);
+  //         } else {
+  //           setIsLoggedIn(false);
+  //         }
+  //       } else {
+  //           setIsLoggedIn(false);
+  //       }
+  //     } catch (err) {
+  //       console.error('Login Error:', err);
+  //       setErrors({form: 'Login failed. Please try again.'});
+  //     }
+  //   }
+  // };
+
   const handleLogin = async () => {
     if (validateForm()) {
       try {
         const response = await api.post('/auth/login', formData);
-        console.log('login response.................', response);
         if (response.status === 200) {
           const token = response.data.token;
+          const userId = response.data.user.id;
+
           await AsyncStorage.setItem('Token', token);
-          await AsyncStorage.setItem('User', response?.data?.user?.id);
+          await AsyncStorage.setItem('User', userId);
+
           setErrors({});
-          // fetchUser();
-          setUserData(response.data.user);
           setIsLoggedIn(true);
 
-          console.log('fetching executing...............');
-          if (token) {
-            console.log('fetching token...............', token);
-
-            const response = await axios.get(
-              `https://basavamart.in/api/auth/getuserbyid/${response?.data?.user?.id}`,
-            );
-            console.log('user response.................', response);
-            setUser(response.data);
-            setIsLoggedIn(true);
-          } else {
-            setIsLoggedIn(false);
-          }
+          // ✅ Fetch user from API after setting token
+          fetchUser();
         } else {
-            setIsLoggedIn(false);
+          setIsLoggedIn(false);
         }
       } catch (err) {
         console.error('Login Error:', err);
@@ -164,9 +212,11 @@ const Account = () => {
     setRefreshing(false);
   }, []);
 
-  useEffect(() => {
-    fetchUser();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      fetchUser();
+    }, []),
+  );
 
   return (
     <GestureHandlerRootView style={{flex: 1}}>
@@ -218,84 +268,90 @@ const Account = () => {
           </ScrollView>
         ) : (
           // Login Form
-          <KeyboardAwareScrollView
-            contentContainerStyle={styles.loginContainer}
-            keyboardShouldPersistTaps="handled"
-            enableOnAndroid={true}>
-            <View style={styles.innerContainer}>
-              <Text style={styles.title}>Sign in to Basavamart</Text>
-              {errors.form ? (
-                <View style={styles.errorContainer}>
-                  <Text style={styles.errorText}>{errors.form}</Text>
-                </View>
-              ) : null}
-              <TextInput
-                label="Email Address"
-                value={formData.email}
-                onChangeText={text => handleChange('email', text)}
-                style={styles.input}
-                left={
-                  <TextInput.Icon
-                    icon={() => <Icon name="email" size={24} color="#666" />}
-                  />
-                }
-                keyboardType="email-address"
-                autoCapitalize="none"
-                error={!!errors.email}
-              />
-              {errors.email && (
-                <Text style={styles.errorMessage}>{errors.email}</Text>
-              )}
-              <TextInput
-                label="Password"
-                value={formData.password}
-                onChangeText={text => handleChange('password', text)}
-                style={styles.input}
-                secureTextEntry={!showPassword}
-                left={
-                  <TextInput.Icon
-                    icon={() => <Icon name="lock" size={24} color="#666" />}
-                  />
-                }
-                right={
-                  <TextInput.Icon
-                    icon={() => (
-                      <Icon
-                        name={showPassword ? 'visibility-off' : 'visibility'}
-                        size={24}
-                        color="#666"
-                        onPress={() => setShowPassword(!showPassword)}
-                      />
-                    )}
-                  />
-                }
-                error={!!errors.password}
-              />
-              {errors.password && (
-                <Text style={styles.errorMessage}>{errors.password}</Text>
-              )}
-              <Button
-                mode="contained"
-                onPress={handleLogin}
-                style={styles.button}
-                contentStyle={styles.buttonContent}>
-                Sign In
-              </Button>
-              <Text
-                style={styles.requestCredential}
-                onPress={() => navigation.navigate('UserEnquiry')}>
-                <Text style={styles.requestText}>New User? </Text>
-                <Text style={styles.requestLink}>Request Credentials</Text>
-              </Text>
-            </View>
-          </KeyboardAwareScrollView>
+          <View style={styles.loginContainer}>
+               <Image
+                  source={require('../assets/logo1.png')}
+                  style={styles.logo}
+                  resizeMode="contain"
+                />
+            <KeyboardAwareScrollView
+              contentContainerStyle={styles.loginContainer}
+              keyboardShouldPersistTaps="handled"
+              enableOnAndroid={true}>
+              <View style={styles.innerContainer}>
+             
+                <Text style={styles.title}>Sign in to Basavamart</Text>
+                {errors.form ? (
+                  <View style={styles.errorContainer}>
+                    <Text style={styles.errorText}>{errors.form}</Text>
+                  </View>
+                ) : null}
+                <TextInput
+                  label="Email Address"
+                  value={formData.email}
+                  onChangeText={text => handleChange('email', text)}
+                  style={styles.input}
+                  left={
+                    <TextInput.Icon
+                      icon={() => <Icon name="email" size={24} color="#666" />}
+                    />
+                  }
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  error={!!errors.email}
+                />
+                {errors.email && (
+                  <Text style={styles.errorMessage}>{errors.email}</Text>
+                )}
+                <TextInput
+                  label="Password"
+                  value={formData.password}
+                  onChangeText={text => handleChange('password', text)}
+                  style={styles.input}
+                  secureTextEntry={!showPassword}
+                  left={
+                    <TextInput.Icon
+                      icon={() => <Icon name="lock" size={24} color="#666" />}
+                    />
+                  }
+                  right={
+                    <TextInput.Icon
+                      icon={() => (
+                        <Icon
+                          name={showPassword ? 'visibility-off' : 'visibility'}
+                          size={24}
+                          color="#666"
+                          onPress={() => setShowPassword(!showPassword)}
+                        />
+                      )}
+                    />
+                  }
+                  error={!!errors.password}
+                />
+                {errors.password && (
+                  <Text style={styles.errorMessage}>{errors.password}</Text>
+                )}
+                <Button
+                  mode="contained"
+                  onPress={handleLogin}
+                  style={styles.button}
+                  contentStyle={styles.buttonContent}>
+                  Sign In
+                </Button>
+                <Text
+                  style={styles.requestCredential}
+                  onPress={() => navigation.navigate('UserEnquiry')}>
+                  <Text style={styles.requestText}>New User? </Text>
+                  <Text style={styles.requestLink}>Request Credentials</Text>
+                </Text>
+              </View>
+            </KeyboardAwareScrollView>
+          </View>
         )}
       </SafeAreaView>
     </GestureHandlerRootView>
   );
 };
-
-
 
 const styles = StyleSheet.create({
   container: {
@@ -309,6 +365,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     borderBottomWidth: 1,
     borderBottomColor: '#e0e0e0',
+  },
+  logo: {
+    width: 120,
+    height: 60,
+    resizeMode: 'contain',
   },
   avatarPlaceholder: {
     width: 80,

@@ -332,9 +332,12 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
   },
-  backButton: {
-    padding: 5,
-  },
+backButton: {
+  marginRight: 12,
+  padding: 6,
+  borderRadius: 8,
+  backgroundColor: 'rgba(255,255,255,0.1)',
+},
   editToggleContainer: {
     flexDirection: 'row',
     alignItems: 'center',

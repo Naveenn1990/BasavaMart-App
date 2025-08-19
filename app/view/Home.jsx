@@ -321,6 +321,7 @@ const styles = StyleSheet.create({
   bannerImageContainer: {
     width: screenWidth,
     height: screenWidth * 0.5,
+    padding: 2,
   },
   bannerImage: {
     width: '100%',

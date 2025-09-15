@@ -38,27 +38,38 @@ const Shop = ({navigation}) => {
   const [categories, setCategories] = useState([]);
   const [subcategories, setSubcategories] = useState([]);
   const [user, setUser] = useState();
+  const [role, setRole] = useState();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   const cartLength = useSelector(selectCartLength);
 
   const [authToken, setAuthToken] = useState(null);
 
-useEffect(() => {
-  const loadAuthData = async () => {
-    const token = await AsyncStorage.getItem('Token');
-    const userId = await AsyncStorage.getItem('User');
-    setAuthToken(token);
-     if (token && userId) {
-        const response = await axios.get(
-          `https://basavamart.in/api/auth/getuserbyid/${userId}`,
-        );
-        setUser(response.data);
-      }
+  
+// useEffect(() => {
+//   const loadAuthData = async () => {
+//     const token = await AsyncStorage.getItem('Token');
+//     const userId = await AsyncStorage.getItem('User');
+//     console.log("userId,,,,,,,,,,,,,,,,,,,,,,,,,",userId)
+//     console.log("token console",token)
+//     setAuthToken(token);
+//      if (token && userId) {
+//         const response = await axios.get(
+//           `https://basavamart.in/api/auth/getuserbyid/${userId}`,
+//         );
+//         setUser(response.data);
+//         const roleRes = response.data.role?.toLowerCase();
+//         setRole(roleRes);
+        
+//       }
 
-  };
-  loadAuthData();
-}, []);
+//   };
+//   loadAuthData();
+// }, []);
+
+
+console.log("user,,,,,,,,,,,,,,,,,,,,,,,,,,,,," , user)
+console.log("auth token........................",authToken)
 
 
   // Clear all filters function
@@ -118,6 +129,7 @@ useEffect(() => {
           `https://basavamart.in/api/auth/getuserbyid/${userId}`,
         );
         setUser(response.data);
+        setRole(response.data.role?.toLowerCase());
         setIsLoggedIn(true);
       } else {
         setIsLoggedIn(false);
@@ -130,17 +142,19 @@ useEffect(() => {
 
   console.log('user..........................', user);
   console.log("token..........................",token)
-  // console.log('userid..........................',userId)
+  console.log('roleeeeeeeeeeeeee..........................',role)
 
   const fetchProducts = async () => {
     const token = await AsyncStorage.getItem('Token');
     try {
       const response = await api.get('/product/getProduct');
+      console.log(response,"product response..................................")
       setProducts(response.data);
     } catch (error) {
       console.log(error);
     }
   };
+
   const fetchBrands = async () => {
     try {
       const response = await api.get('/product/getbrand');
@@ -174,9 +188,9 @@ useEffect(() => {
    
   }, []);
 
-  // useEffect(() => {
-  //   fetchUser();
-  // }, [authToken]);
+  useEffect(() => {
+    fetchUser();
+  }, [authToken]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -237,14 +251,16 @@ useEffect(() => {
     );
   };
 
+  console.log("role.111111111111111111111111111111111111",role)
+
   // Render product cards in a 2-column grid
   const renderProductGrid = () => (
     <View style={styles.productGridContainer}>
       {filteredProducts
         .filter(item => {
           const itemAccess = item.access?.toLowerCase();
-          const userRole = authToken ?  user?.role : 'user';
-          // const userRole = 'specialmember';
+          const userRole = (authToken ?  role : 'user');
+          // const userRole = 'member';
 
           if (userRole === 'user') {
             return itemAccess === 'user';

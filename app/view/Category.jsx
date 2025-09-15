@@ -24,9 +24,13 @@ const Category = ({navigation}) => {
   const [filteredSubcategories, setFilteredSubcategories] = useState([]);
   const [selectedSubcategory, setSelectedSubcategory] = useState(null);
 
+  console.log(brand, brandName);
+
   const handleSelection = subcategory => {
     setSelectedSubcategory(subcategory);
   };
+
+  
 
   useEffect(() => {
     if (selectedCategory && selectedSubcategory) {
@@ -41,21 +45,48 @@ const Category = ({navigation}) => {
     }
   }, [selectedSubcategory]);
 
-  const fetchCategories = async () => {
-    try {
-      const response = await api.get('/product/getcategory');
-      setCategories(response?.data?.slice(0, 12));
-      if (response?.data?.length > 0) {
-        setSelectedCategory(response?.data[0]);
-      }
-    } catch (error) {
-      console.log(error);
+  //   useEffect(() => {
+  //   if (selectedCategory && selectedSubcategory) {
+  //     console.log(selectedSubcategory._id)
+  //     navigation.navigate('ProductDetails', {
+  //       // brand,
+  //       // category: selectedCategory?._id,
+  //       // subcategory: selectedSubcategory?._id,
+  //       // brandName,
+  //       // categoryName: selectedCategory?.name,
+  //       // subcategoryName: selectedSubcategory?.name,
+  //       productId: selectedSubcategory?._id
+  //     });
+  //   }
+  // }, [selectedSubcategory]);
+
+const fetchCategories = async () => {
+  try {
+    const response = await api.get('/product/getcategory');
+    console.log("response categories............................", response);
+
+    const allCategories = response?.data || [];
+
+    // Filter categories by matching brand._id
+    const filtered = allCategories.filter(
+      (item) => item.brand?._id === brand // <-- use the brandId you want to filter by
+    );
+
+    setCategories(filtered);
+
+    if (filtered.length > 0) {
+      setSelectedCategory(filtered[0]);
     }
-  };
+  } catch (error) {
+    console.log(error);
+  }
+};
+
 
   const fetchSubcategories = async () => {
     try {
       const response = await api.get('/product/getsubcategory');
+      console.log("response subcategories............................", response);
       setSubCategories(response.data);
     } catch (error) {
       console.log(error);
@@ -111,7 +142,8 @@ const Category = ({navigation}) => {
     <TouchableOpacity
       key={subcategory._id}
       style={styles.subcategoryCard}
-      onPress={() => handleSelection(subcategory)}>
+      onPress={() => handleSelection(subcategory)}
+      >
       <Image
         source={{
           uri: subcategory.img
@@ -126,6 +158,26 @@ const Category = ({navigation}) => {
       </Text>
     </TouchableOpacity>
   );
+
+  const renderProduct = product =>(
+    <TouchableOpacity
+      key={product._id}
+      style={styles.productCard}
+      onPress={() => handleSelection(product)}>
+      <Image
+        source={{
+          uri: product.img
+            ? `${BASE_URL}${product.img}`
+            : require('../assets/placeholder.png'),
+        }}
+        style={styles.productImage}
+        resizeMode="cover"
+      />
+      <Text style={styles.productName} numberOfLines={2}>
+        {product.name}
+      </Text>
+    </TouchableOpacity>
+  )
 
   return (
     <SafeAreaView style={styles.container}>

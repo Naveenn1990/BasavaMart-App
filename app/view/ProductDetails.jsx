@@ -17,6 +17,7 @@ const { width } = Dimensions.get("window")
 const ProductDetails = ({ navigation, route }) => {
   const dispatch = useDispatch()
   const { productId } = route.params
+  console.log(productId,"..............................")
   const [selectedVariants, setSelectedVariants] = useState([])
   const [activeTab, setActiveTab] = useState("description")
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
@@ -141,7 +142,7 @@ const ProductDetails = ({ navigation, route }) => {
 
   const handleDownloadCatalog = async () => {
     try {
-      const url = `https://basavamart.in//api/product/download/${productId}`
+      const url = `https://basavamart.in/api/product/download/${productId}`
 
       // Define the path in the app's private directory
       const filePath = `${RNFetchBlob.fs.dirs.DownloadDir}/catalog-${productId}.pdf`
@@ -179,6 +180,7 @@ const ProductDetails = ({ navigation, route }) => {
   const fetchProduct = useCallback(async () => {
     try {
       const response = await api.get(`/product/getproduct/${productId}`)
+      console.log(response,"product response..........................................")
       setProduct(response.data)
     } catch (error) {
       console.log(error)

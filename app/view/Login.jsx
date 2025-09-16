@@ -50,6 +50,7 @@ const Login = () => {
         if (response.status === 200) {
           const token = response.data.token; // Extract token from the response
           await AsyncStorage.setItem('Token', token); // Store the token
+          // await AsyncStorage.setItem('User')
           setErrors({});
           navigation.navigate('Home');
         }
@@ -59,6 +60,7 @@ const Login = () => {
       }
     }
   };
+
 
   return (
     <KeyboardAwareScrollView

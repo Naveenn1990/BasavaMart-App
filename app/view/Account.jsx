@@ -27,7 +27,6 @@ import {ScrollView} from 'react-native-gesture-handler';
 import axios from 'axios';
 import {Image} from 'react-native-svg';
 
-
 const Account = () => {
   const navigation = useNavigation();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -39,6 +38,8 @@ const Account = () => {
   });
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
+  const [userData2 , setUserData2] = useState([]);
+  const [role,setRole] = useState("");
   const token = AsyncStorage.getItem('Token');
 
   // Menu items
@@ -63,8 +64,10 @@ const Account = () => {
       text: 'Logout',
       onPress: async () => {
         try {
+          await AsyncStorage.removeItem('Role');
           await AsyncStorage.removeItem('Token');
           await AsyncStorage.removeItem('User');
+          await AsyncStorage.removeItem('UserId');
           setIsLoggedIn(false);
           setUser({});
         } catch (error) {
@@ -102,7 +105,7 @@ const Account = () => {
   const fetchUser = async () => {
     try {
       const token = await AsyncStorage.getItem('Token');
-      const userId = await AsyncStorage.getItem('User');
+      const userId = await AsyncStorage.getItem('UserId');
       if (token && userId) {
         const response = await axios.get(
           `https://basavamart.in/api/auth/getuserbyid/${userId}`,
@@ -170,17 +173,34 @@ const Account = () => {
   //     }
   //   }
   // };
+  
 
   const handleLogin = async () => {
     if (validateForm()) {
       try {
         const response = await api.post('/auth/login', formData);
+        console.log(response, 'login response.................');
         if (response.status === 200) {
           const token = response.data.token;
           const userId = response.data.user.id;
 
+          const userData = {
+            token: response.data.token,
+            id: response.data.user.id,
+            email: response.data.user.email,
+            name: response.data.user.name,
+            role: response.data.user.role,
+          };
+
+          await AsyncStorage.setItem('User', JSON.stringify(userData));
           await AsyncStorage.setItem('Token', token);
-          await AsyncStorage.setItem('User', userId);
+          await AsyncStorage.setItem('UserId', userId)
+        const resRole =  await AsyncStorage.setItem('Role', response.data.user.role);
+      
+         console.log(role, 'role')
+
+         setRole(resRole)
+        
 
           setErrors({});
           setIsLoggedIn(true);
@@ -197,8 +217,7 @@ const Account = () => {
     }
   };
 
-  console.log('user data.................', userData);
-  console.log('userrrrr data.................', user);
+ 
 
   // Handle Input Changes
   const handleChange = (field, value) => {
@@ -211,6 +230,8 @@ const Account = () => {
     await fetchUser();
     setRefreshing(false);
   }, []);
+
+  console.log("role............................." , role)
 
   useFocusEffect(
     useCallback(() => {
@@ -269,17 +290,16 @@ const Account = () => {
         ) : (
           // Login Form
           <View style={styles.loginContainer}>
-               <Image
-                  source={require('../assets/logo1.png')}
-                  style={styles.logo}
-                  resizeMode="contain"
-                />
+            <Image
+              source={require('../assets/logo1.png')}
+              style={styles.logo}
+              resizeMode="contain"
+            />
             <KeyboardAwareScrollView
               contentContainerStyle={styles.loginContainer}
               keyboardShouldPersistTaps="handled"
               enableOnAndroid={true}>
               <View style={styles.innerContainer}>
-             
                 <Text style={styles.title}>Sign in to Basavamart</Text>
                 {errors.form ? (
                   <View style={styles.errorContainer}>

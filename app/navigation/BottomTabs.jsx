@@ -24,6 +24,8 @@ import Checkout from '../view/Checkout';
 import FilteredProducts from '../view/FilteredProducts';
 import Enquiry from '../view/Enquiry';
 import UserEnquiry from '../view/UserEnquiry';
+import MemberEnquiry from '../view/MemberEnquiry';
+import MemberProductDetails from '../view/MemberProductDetails';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -36,6 +38,7 @@ const routeIcons = {
   Home: 'home',
   Shop: 'storefront',
   Cart: 'shopping-cart',
+  MemberEnquiry:'email',
   Account: 'account-circle',
   Brands: 'shopping-bag',
 };
@@ -64,6 +67,12 @@ function HomeStack() {
         component={ProductDetails}
         options={{headerShown: false}}
       />
+       <Stack.Screen
+        name="MemberProductDetails"
+        component={MemberProductDetails}
+        options={{headerShown: false}}
+      />
+        <Stack.Screen name="Category" component={Category} />
     </Stack.Navigator>
   );
 }
@@ -78,6 +87,11 @@ function ShopStack() {
       <Stack.Screen
         name="ProductDetails"
         component={ProductDetails}
+        options={{headerShown: false}}
+      />
+       <Stack.Screen
+        name="MemberProductDetails"
+        component={MemberProductDetails}
         options={{headerShown: false}}
       />
       <Stack.Screen
@@ -180,6 +194,11 @@ function BrandStack() {
         component={ProductDetails}
         options={{headerShown: false}}
       />
+       <Stack.Screen
+        name="MemberProductDetails"
+        component={MemberProductDetails}
+        options={{headerShown: false}}
+      />
     </Stack.Navigator>
   );
 }
@@ -211,6 +230,33 @@ function CartStack() {
   );
 }
 
+function EnquiryStack() {
+  return (
+    <Stack.Navigator>
+      <Stack.Screen
+        name="EnquiryMain"
+        component={MemberEnquiry}
+        options={{headerShown: false}}
+      />
+      <Stack.Screen
+        name="checkout"
+        component={Checkout}
+        options={{headerShown: false}}
+      />
+      <Stack.Screen
+        name="AddAddress"
+        component={AddAddress}
+        options={{headerShown: false}}
+      />
+      <Stack.Screen
+        name="MemberProductDetails"
+        component={MemberProductDetails}
+        options={{headerShown: false}}
+      />
+    </Stack.Navigator>
+  );
+}
+
 function BottomNav() {
   return (
     <>
@@ -235,6 +281,7 @@ function BottomNav() {
         <Tab.Screen name="Brands" component={BrandStack} />
         <Tab.Screen name="Shop" component={ShopStack} />
         <Tab.Screen name="Cart" component={CartStack} />
+        <Tab.Screen name="MemberEnquiry" component={EnquiryStack} />
         <Tab.Screen name="Account" component={AccountStack} />
       </Tab.Navigator>
     </>

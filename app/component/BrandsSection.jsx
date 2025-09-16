@@ -408,11 +408,10 @@ const BrandsSection = () => {
   // Navigation handlers
   const handleBrandPress = (brand) => {
     // Navigate to Shop with brand filter
-    navigation.navigate('Shop', { 
-      brandId: brand._id, 
-      brandName: brand.name,
-      filterType: 'brand'
-    });
+     navigation.navigate('Category', {
+          brand: brand._id,
+          brandName: brand.name,
+        })
   };
 
   const handleCategoryPress = (categoryItem) => {

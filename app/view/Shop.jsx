@@ -911,6 +911,21 @@
 
 // export default Shop;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 'use client';
 
 import {useEffect, useState, useCallback} from 'react';
@@ -1352,14 +1367,14 @@ const Shop = ({navigation}) => {
       const itemAccess = item.access?.toLowerCase();
       const userRole = authToken ? user?.role?.toLowerCase() : 'user';
 
-      console.log(
-        '[v0] Product:',
-        item.productName,
-        'Access:',
-        itemAccess,
-        'User Role:',
-        userRole,
-      );
+      // console.log(
+      //   '[v0] Product:',
+      //   item.productName,
+      //   'Access:',
+      //   itemAccess,
+      //   'User Role:',
+      //   userRole,
+      // );
 
       if (!itemAccess || itemAccess === '') {
         return true; // Show products without access restrictions to all users
@@ -1370,21 +1385,19 @@ const Shop = ({navigation}) => {
       } else if (userRole === 'member') {
         return itemAccess === 'user' || itemAccess === 'member';
       } else if (userRole === 'specialmember') {
-        return (
-          itemAccess === 'specialmember'
-        );
+        return itemAccess === 'specialmember';
       }
 
       return itemAccess === 'member' || itemAccess === 'user';
     });
 
-    console.log('[v0] Role filtered products:', roleFilteredProducts.length);
+    // console.log('[v0] Role filtered products:', roleFilteredProducts.length);
 
     const startIndex = (currentPage - 1) * PRODUCTS_PER_PAGE;
     const endIndex = startIndex + PRODUCTS_PER_PAGE;
     const paginatedProducts = roleFilteredProducts.slice(startIndex, endIndex);
 
-    console.log('[v0] Paginated products:', paginatedProducts.length);
+    // console.log('[v0] Paginated products:', paginatedProducts.length);
 
     return (
       <View>
@@ -1399,7 +1412,9 @@ const Shop = ({navigation}) => {
                     productId: product._id,
                   });
                 } else {
-                  navigation.navigate('MemberProductDetails');
+                  navigation.navigate('MemberProductDetails', {
+                    productId: product._id,
+                  });
                 }
               }}>
               <Image
@@ -1414,11 +1429,29 @@ const Shop = ({navigation}) => {
                 <Text style={styles.productName} numberOfLines={2}>
                   {product?.productName}
                 </Text>
-                <Text style={styles.productPrice}>
-                  ₹{product?.variants[0]?.finalPrice.toFixed(2)}
-                </Text>
+                {product?.available === 'Yes' ? (
+                  <Text style={styles.productPrice}>
+                    {/* ₹{product?.variants[0]?.finalPrice.toFixed(2)} */}₹
+                    {product?.variants?.[0]
+                      ? Math.round(
+                          product.variants[0].finalPrice -
+                            product.variants[0].taxAmt,
+                        )
+                      : 'N/A'}
+                    /-
+                  </Text>
+                ) : (
+                  ''
+                )}
               </View>
               <View style={styles.container}>
+                {/* Show badge only when NOT available */}
+                {product?.available !== 'Yes' && (
+                  <View style={styles.memberBadge}>
+                    <Text style={styles.memberBadgeText}>Member Only</Text>
+                  </View>
+                )}
+
                 {product?.available === 'Yes' ? (
                   <TouchableOpacity
                     style={styles.addToCartButton}
@@ -1590,7 +1623,7 @@ const Shop = ({navigation}) => {
     navigation.navigate('ProductDetails', {productId: product._id});
   };
 
-    const handleAddToEnquiry = product => {
+  const handleAddToEnquiry = product => {
     navigation.navigate('MemberProductDetails', {productId: product._id});
   };
 
@@ -1604,14 +1637,24 @@ const Shop = ({navigation}) => {
           <Icon name="arrow-back" size={24} color="#fff" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Shop</Text>
-        <TouchableOpacity
-          onPress={() => navigation.navigate('Cart')}
-          style={styles.iconContainer}>
-          <Icon name="cart" size={27} color="white" />
-          <View style={styles.cartBadge}>
-            <Text style={styles.cartBadgeText}>{cartLength}</Text>
-          </View>
-        </TouchableOpacity>
+        <View style={styles.flexContainer}>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Cart')}
+            style={styles.iconContainer}>
+            <Icon name="cart" size={27} color="white" />
+            <View style={styles.cartBadge}>
+              <Text style={styles.cartBadgeText}>{cartLength}</Text>
+            </View>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('MemberEnquiry')}
+            style={styles.iconContainer}>
+            <Icon name="chatbubbles-outline" size={27} color="white" />
+            <View style={styles.cartBadge}>
+              <Text style={styles.cartBadgeText}>{cartLength}</Text>
+            </View>
+          </TouchableOpacity>
+        </View>
       </View>
       {/* Search Bar */}
       <View style={styles.searchContainer}>
@@ -1669,6 +1712,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
+    position: 'relative',
   },
   backButton: {
     marginRight: 12,
@@ -1693,6 +1737,11 @@ const styles = StyleSheet.create({
   },
   iconContainer: {
     position: 'relative',
+  },
+  flexContainer: {
+    display: 'flex',
+    flexDirection: 'row',
+    gap: 20,
   },
   cartBadge: {
     position: 'absolute',
@@ -1945,6 +1994,21 @@ const styles = StyleSheet.create({
     color: '#fff',
     marginLeft: 8,
     fontWeight: '500',
+  },
+  memberBadge: {
+    position: 'absolute',
+    top: -185,
+    right: 1,
+    backgroundColor: '#ED8019', // red
+    paddingVertical: 1,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    zIndex: 1,
+  },
+  memberBadgeText: {
+    color: '#FFF',
+    fontSize: 10,
+    fontWeight: '600',
   },
 });
 

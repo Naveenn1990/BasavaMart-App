@@ -457,6 +457,8 @@ const Checkout = () => {
   const [activeTab, setActiveTab] = useState(0)
   const [refreshing, setRefreshing] = useState(false)
   const [address, setSelectedAddress] = useState()
+  const [billadd, setSelectedBillAdd] = useState()
+
   const [billingAddress, setBillingAddress] = useState()
   const [addresses, setAddresses] = useState([
     {
@@ -582,6 +584,7 @@ const Checkout = () => {
           type: type,
           paymentTerm: paymentTerm,
           price: Number.parseFloat(price),
+          totalTax:200,
         }
 
         console.log("Order data being sent:", orderData)

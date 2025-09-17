@@ -67,7 +67,7 @@ const Addresses = ({navigation}) => {
   }, []);
 
   const fetchAddress = async () => {
-    const user = await AsyncStorage.getItem('User');
+    const user = await AsyncStorage.getItem('UserId');
 
     try {
       const token = await AsyncStorage.getItem('Token');

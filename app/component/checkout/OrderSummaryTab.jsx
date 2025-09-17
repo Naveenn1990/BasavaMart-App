@@ -6,6 +6,8 @@ const BASE_URL = 'https://basavamart.in/';
 const OrderSummaryTab = ({
   addresses,
   selectedAddress,
+  billingAddress,
+  setBillingAddress,
   products,
   setActiveTab,
 }) => {
@@ -14,34 +16,67 @@ const OrderSummaryTab = ({
       <Text style={styles.tabTitle}>Order Summary</Text>
 
       <View style={styles.addressSummary}>
-        <Text style={styles.addressSummaryTitle}>Delivery Address</Text>
-        {selectedAddress ? (
-          <View style={styles.selectedAddressSummary}>
-            <Text>
-              {addresses.find(a => a._id === selectedAddress._id).firstName}
-            </Text>
-            <Text>
-              {`${
-                addresses.find(a => a._id === selectedAddress._id).addressLine1
-              },${
-                addresses.find(a => a._id === selectedAddress._id).addressLine2
-              }`}
-            </Text>
-            <Text>
-              {`${addresses.find(a => a._id === selectedAddress._id).city},${
-                addresses.find(a => a._id === selectedAddress._id).state
-              }`}
-            </Text>
-            <Text>
-              {`${addresses.find(a => a._id === selectedAddress._id).zipCode}`}
-            </Text>
-            <TouchableOpacity onPress={() => setActiveTab(0)}>
-              <Text style={styles.changeButton}>Change</Text>
-            </TouchableOpacity>
-          </View>
-        ) : (
-          <Text>No address selected</Text>
-        )}
+      <View>
+          <Text style={styles.addressSummaryTitle}>Delivery Address</Text>
+          {selectedAddress ? (
+            <View style={styles.selectedAddressSummary}>
+              <Text>
+                {addresses.find(a => a._id === selectedAddress._id).firstName}
+              </Text>
+              <Text>
+                {`${
+                  addresses.find(a => a._id === selectedAddress._id).addressLine1
+                },${
+                  addresses.find(a => a._id === selectedAddress._id).addressLine2
+                }`}
+              </Text>
+              <Text>
+                {`${addresses.find(a => a._id === selectedAddress._id).city},${
+                  addresses.find(a => a._id === selectedAddress._id).state
+                }`}
+              </Text>
+              <Text>
+                {`${addresses.find(a => a._id === selectedAddress._id).zipCode}`}
+              </Text>
+              <TouchableOpacity onPress={() => setActiveTab(0)}>
+                <Text style={styles.changeButton}>Change</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <Text>No address selected</Text>
+          )}
+      </View>
+
+       <View>
+            <Text style={styles.addressSummaryTitle}>Billing Address</Text>
+          {selectedAddress ? (
+            <View style={styles.selectedAddressSummary}>
+              <Text>
+                {addresses.find(a => a._id === selectedAddress._id).firstName}
+              </Text>
+              <Text>
+                {`${
+                  addresses.find(a => a._id === selectedAddress._id).addressLine1
+                },${
+                  addresses.find(a => a._id === selectedAddress._id).addressLine2
+                }`}
+              </Text>
+              <Text>
+                {`${addresses.find(a => a._id === selectedAddress._id).city},${
+                  addresses.find(a => a._id === selectedAddress._id).state
+                }`}
+              </Text>
+              <Text>
+                {`${addresses.find(a => a._id === selectedAddress._id).zipCode}`}
+              </Text>
+              <TouchableOpacity onPress={() => setActiveTab(0)}>
+                <Text style={styles.changeButton}>Change</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <Text>No address selected</Text>
+          )}
+       </View>
       </View>
 
       {/* Modified Product Section */}
@@ -88,6 +123,8 @@ const styles = StyleSheet.create({
   addressSummaryTitle: {
     fontWeight: 'bold',
     marginBottom: 10,
+    fontSize: 18,
+    marginTop: 10,
   },
   changeButton: {
     color: '#ED8019',

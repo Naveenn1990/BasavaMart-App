@@ -13,7 +13,7 @@ import {
 import {useDispatch, useSelector} from 'react-redux';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {removeItem as removeItemFromLocalState} from '../redux/slices/cartReducer';
+import {removeEnquiryItem as removeItemFromLocalState} from '../redux/slices/enquiryReducer';
 import {ArrowLeft} from 'lucide-react-native';
 import {
   fetchEnquiryCart,
@@ -27,7 +27,10 @@ const MemberEnquiry = () => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
   const [refreshing, setRefreshing] = useState(false);
-  const cartItems = useSelector(state => state.cart.items);
+  // const cartItems = useSelector(state => state.cart.items);
+  const cartItems = useSelector(state => state.enquiry.items);
+
+  console.log(cartItems, 'enquiryItems.................................');
 
   const removeItem = async id => {
     const token = await AsyncStorage.getItem('Token');
@@ -51,9 +54,12 @@ const MemberEnquiry = () => {
 
   // Calculate total price
   const calculateTotal = () => {
-    return cartItems
-      .reduce((total, item) => total + item.variant.price * item.variant.qty, 0)
-      .toFixed(2);
+    return Math.round(
+      cartItems.reduce(
+        (total, item) => total + item.variant.price * item.variant.qty,
+        0,
+      ),
+    );
   };
 
   const handlePlaceOrder = () => {
@@ -74,13 +80,13 @@ const MemberEnquiry = () => {
   }, [dispatch]);
 
   useEffect(() => {
-    const fetchCartItems = async () => {
+    const fetchEnquiryItems = async () => {
       const token = await getToken();
       if (token) {
-        dispatch(fetchCart({token}));
+        dispatch(fetchEnquiryCart({token}));
       }
     };
-    fetchCartItems();
+    fetchEnquiryItems();
   }, [dispatch]);
 
   // Render individual cart item
@@ -93,7 +99,8 @@ const MemberEnquiry = () => {
       <View style={styles.itemDetails}>
         <Text style={styles.itemName}>{item.productName}</Text>
         <Text>{item.variant.name}</Text>
-        <Text style={styles.itemPrice}>₹{item.totalPrice.toFixed(2)}</Text>
+        <Text style={styles.itemPrice}>₹{Math.round(item.totalPrice)}</Text>
+
         <View style={styles.quantityContainer}>
           <TouchableOpacity
             onPress={() => updateQuantity(item._id, item.variant.qty - 1)}

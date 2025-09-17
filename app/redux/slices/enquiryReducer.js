@@ -8,13 +8,15 @@ const initialState = {
   error: null,
 }
 
-export const fetchEnquiryCart = createAsyncThunk("enquiry/getCart", async ({ token }, { rejectWithValue }) => {
+export const fetchEnquiryCart = createAsyncThunk("enquiry/getMemberEnquiry", async ({ token }, { rejectWithValue }) => {
   try {
-    const response = await api.get("/cart/getCart", {
+    const response = await api.get("/enquiry/getMemberEnquiry", {
       headers: {
         Authorization: `Bearer ${token}`,
       },
     })
+
+    console.log(response,"member enquiry..................................")
 
     // If the cart data is returned, return it
     if (response.status === 200) {
@@ -32,7 +34,7 @@ export const fetchEnquiryCart = createAsyncThunk("enquiry/getCart", async ({ tok
 
 // Async action to remove an item from the cart
 export const removeItemFromEnquiry = createAsyncThunk(
-  "enquiry/removeItem",
+  "enquiry/remove",
   async ({ token, itemId }, { rejectWithValue }) => {
     try {
       const response = await api.delete(`/enquiry/remove/${itemId}`, {
@@ -50,11 +52,11 @@ export const removeItemFromEnquiry = createAsyncThunk(
 
 // Async action to update item quantity
 export const updateItemEnquiryQuantity = createAsyncThunk(
-  "enquiry/updateQuantity",
+  "enquiry/updateQuantityEnquiry",
   async ({ token, itemId, newQuantity }, { rejectWithValue }) => {
     try {
       const response = await api.put(
-        "/enquiry/updateQuantity",
+        "/enquiry/updateQuantityEnquiry",
         { itemId, newQuantity },
         {
           headers: {
@@ -81,6 +83,7 @@ export const addToEnquiry = createAsyncThunk("/enquiry/addmemberenquiry", async 
         },
       },
     )
+    console.log(response,"member enquiry..................................")
     return response.data
   } catch (error) {
     console.error("Add to cart error:", error)
@@ -88,10 +91,10 @@ export const addToEnquiry = createAsyncThunk("/enquiry/addmemberenquiry", async 
   }
 })
 
-export const selectEnquiryLength = (state) => state.cart.items.length
+export const selectEnquiryLength = (state) => state.enquiry.items.length
 
 const enquirySlice = createSlice({
-  name: "cart",
+  name: "enquiry",
   initialState,
   reducers: {
     addItemToEnquiry(state, action) {
@@ -129,7 +132,7 @@ const enquirySlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchCart.fulfilled, (state, action) => {
+      .addCase(fetchEnquiryCart.fulfilled, (state, action) => {
         if (action.payload) {
           // If the cart is empty (items array is empty), set the state accordingly
           if (action.payload.items.length === 0) {
@@ -143,19 +146,19 @@ const enquirySlice = createSlice({
           state.error = null
         }
       })
-      .addCase(fetchCart.pending, (state) => {
+      .addCase(fetchEnquiryCart.pending, (state) => {
         state.status = "loading"
         state.error = null
       })
-      .addCase(fetchCart.rejected, (state, action) => {
+      .addCase(fetchEnquiryCart.rejected, (state, action) => {
         state.status = "failed"
         state.error = action.payload
       })
-      .addCase(addToCart.pending, (state) => {
+      .addCase(addToEnquiry.pending, (state) => {
         state.status = "loading"
         state.error = null
       })
-      .addCase(addToCart.fulfilled, (state, action) => {
+      .addCase(addToEnquiry.fulfilled, (state, action) => {
         if (action.payload && action.payload.cart) {
           state.items = action.payload.cart.items
           state.totalQuantity = action.payload.cart.items.reduce((sum, item) => sum + item.variant.qty, 0)
@@ -163,28 +166,28 @@ const enquirySlice = createSlice({
         state.status = "succeeded"
         state.error = null
       })
-      .addCase(addToCart.rejected, (state, action) => {
+      .addCase(addToEnquiry.rejected, (state, action) => {
         state.status = "failed"
         state.error = action.payload
       })
-      .addCase(removeItemFromCart.fulfilled, (state, action) => {
+      .addCase(removeItemFromEnquiry.fulfilled, (state, action) => {
         if (action.payload) {
           state.items = action.payload // Updated cart items
           state.totalQuantity = action.payload.reduce((total, item) => total + item.variant.qty, 0)
         }
         state.error = null
       })
-      .addCase(removeItemFromCart.rejected, (state, action) => {
+      .addCase(removeItemFromEnquiry.rejected, (state, action) => {
         state.error = action.payload
       })
-      .addCase(updateItemQuantity.fulfilled, (state, action) => {
+      .addCase(updateItemEnquiryQuantity.fulfilled, (state, action) => {
         if (action.payload) {
           state.items = action.payload // Updated cart items
           state.totalQuantity = action.payload.reduce((total, item) => total + item.variant.qty, 0)
         }
         state.error = null
       })
-      .addCase(updateItemQuantity.rejected, (state, action) => {
+      .addCase(updateItemEnquiryQuantity.rejected, (state, action) => {
         state.error = action.payload
       })
   },

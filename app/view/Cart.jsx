@@ -28,6 +28,8 @@ const Cart = () => {
   const [refreshing, setRefreshing] = useState(false);
   const cartItems = useSelector(state => state.cart.items);
 
+  console.log(cartItems,"cartItems........................................")
+
   const removeItem = async id => {
     const token = await AsyncStorage.getItem('Token');
     if (token) {
@@ -44,15 +46,24 @@ const Cart = () => {
     }
   };
 
-    const handleGoBack = () => {
+  const handleGoBack = () => {
     navigation.goBack();
   };
 
   // Calculate total price
+  // const calculateTotal = () => {
+  //   return cartItems
+  //     .reduce((total, item) => total + item.variant.price * item.variant.qty, 0)
+  //     .toFixed(2);
+  // };
+
   const calculateTotal = () => {
-    return cartItems
-      .reduce((total, item) => total + item.variant.price * item.variant.qty, 0)
-      .toFixed(2);
+    return Math.round(
+      cartItems.reduce(
+        (total, item) => total + item.variant.price * item.variant.qty,
+        0,
+      ),
+    );
   };
 
   const handlePlaceOrder = () => {
@@ -92,7 +103,7 @@ const Cart = () => {
       <View style={styles.itemDetails}>
         <Text style={styles.itemName}>{item.productName}</Text>
         <Text>{item.variant.name}</Text>
-        <Text style={styles.itemPrice}>₹{item.totalPrice.toFixed(2)}</Text>
+        <Text style={styles.itemPrice}>₹{Math.round(item.totalPrice)}</Text>
         <View style={styles.quantityContainer}>
           <TouchableOpacity
             onPress={() => updateQuantity(item._id, item.variant.qty - 1)}
@@ -159,7 +170,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F5F5F5',
   },
-   header: {
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-start',

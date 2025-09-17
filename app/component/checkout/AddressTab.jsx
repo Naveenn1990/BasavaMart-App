@@ -6,11 +6,13 @@ const AddressTab = ({
   addresses,
   selectedAddress,
   setSelectedAddress,
+  billingAddress,
+  setBillingAddress,
   navigation,
 }) => {
   return (
     <View style={styles.tabContent}>
-      <Text style={styles.tabTitle}>Select Address</Text>
+      <Text style={styles.tabTitle}>Select Delivery Address</Text>
       {addresses?.map(address => (
         <View key={address?._id} style={styles.addressCard}>
           <TouchableOpacity
@@ -36,6 +38,34 @@ const AddressTab = ({
           </TouchableOpacity>
         </View>
       ))}
+
+      <Text style={styles.tabTitle}>Select Billing Address</Text>
+      {addresses?.map(address => (
+        <View key={address?._id} style={styles.addressCard}>
+          <TouchableOpacity
+            style={styles.radioContainer}
+            onPress={() => setBillingAddress(address)}>
+            <View
+              style={[
+                styles.radioOuter,
+                billingAddress?._id === address._id && styles.radioSelected,
+              ]}>
+              {billingAddress?._id === address._id && (
+                <View style={styles.radioInner} />
+              )}
+            </View>
+            <View style={styles.addressDetails}>
+              <Text
+                style={
+                  styles.firstName
+                }>{`${address?.firstName} ${address?.lastName}`}</Text>
+              <Text>{`${address.addressLine1}, ${address.addressLine2}`}</Text>
+              <Text>{`${address.city}, ${address.state} ${address.zipCode}`}</Text>
+            </View>
+          </TouchableOpacity>
+        </View>
+      ))}
+
       <TouchableOpacity
         style={styles.addAddressButton}
         onPress={() => navigation.navigate('AddAddress')}>
@@ -99,6 +129,8 @@ const styles = StyleSheet.create({
   addAddressText: {
     color: 'white',
     marginLeft: 10,
+    width: '100%',
+    textAlign: 'center',
   },
 });
 

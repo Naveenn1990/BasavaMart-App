@@ -42,7 +42,7 @@ const MyProfile = ({navigation}) => {
 
 
     const fetchUser = async () => {
-      const user = await AsyncStorage.getItem('User');
+      const user = await AsyncStorage.getItem('UserId');
 
     try {
       

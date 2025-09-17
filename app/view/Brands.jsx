@@ -487,6 +487,7 @@ const Brands = () => {
   const fetchBrands = async () => {
     try {
       const response = await api.get('/product/getbrand');
+      console.log(response,"brand..............................")
       setBrands(response.data);
     } catch (error) {
       console.log(error);
@@ -496,6 +497,7 @@ const Brands = () => {
   const fetchCategory = async () => {
     try {
       const response = await api.get('/product/getcategory');
+      console.log(response,"cat..............................")
       setCategory(response.data);
     } catch (error) {
       console.log(error);
@@ -539,6 +541,33 @@ const Brands = () => {
     </TouchableOpacity>
   );
 
+    const renderItem2 = item => (
+      
+    <TouchableOpacity
+      key={item._id}
+      style={styles.item}
+      onPress={() =>
+        navigation.navigate('Category', {
+          brand: item?.brand?._id,
+          brandName: item?.brand?.name,
+        })
+      }>
+      <View style={styles.circle}>
+        <Image
+          source={{
+            uri: item.img
+              ? `${BASE_URL}${item.img}`
+              : require('../assets/placeholder.png'),
+          }}
+          style={styles.image}
+        />
+      </View>
+      <Text style={styles.name} numberOfLines={1}>
+        {item.name}
+      </Text>
+    </TouchableOpacity>
+  );
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView
@@ -555,7 +584,7 @@ const Brands = () => {
         <View style={styles.grid}>{brands.map(renderItem)}</View>
 
         <Text style={styles.title}>Shop By Categories</Text>
-        <View style={styles.grid}>{category.map(renderItem)}</View>
+        <View style={styles.grid}>{category.map(renderItem2)}</View>
       </ScrollView>
     </SafeAreaView>
   );

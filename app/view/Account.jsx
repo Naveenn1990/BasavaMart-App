@@ -18,6 +18,7 @@ import {
   LogOut,
   Mail,
   Phone,
+  Email
 } from 'lucide-react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
@@ -57,6 +58,11 @@ const Account = () => {
     {
       icon: ShoppingBag,
       text: 'Orders',
+      onPress: () => navigation.navigate('Orders'),
+    },
+      {
+      icon: ShoppingBag,
+      text: 'Enquiry',
       onPress: () => navigation.navigate('Orders'),
     },
     {

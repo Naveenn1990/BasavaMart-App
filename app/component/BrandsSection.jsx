@@ -416,11 +416,10 @@ const BrandsSection = () => {
 
   const handleCategoryPress = (categoryItem) => {
     // Navigate to Shop with category filter
-    navigation.navigate('Shop', { 
-      categoryId: categoryItem._id, 
-      categoryName: categoryItem.name,
-      filterType: 'category'
-    });
+        navigation.navigate('Category', {
+          brand: categoryItem?.brand?._id,
+          brandName: categoryItem?.brand?.name,
+        })
   };
 
   const renderSkeleton = () => (
@@ -469,7 +468,7 @@ const BrandsSection = () => {
       <View style={styles.sectionContainer}>
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Search By Category</Text>
-          <TouchableOpacity onPress={() => navigation?.navigate('Categories')}>
+          <TouchableOpacity onPress={() => navigation?.navigate('Brands')}>
             <Icon name="arrow-forward" size={22} color="white" />
           </TouchableOpacity>
         </View>

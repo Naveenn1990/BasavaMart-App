@@ -426,6 +426,7 @@ import {
 import {ArrowLeft, ChevronLeft, ChevronRight} from 'lucide-react-native';
 import api from '../utils/api';
 import {useRoute} from '@react-navigation/native';
+import axios from 'axios';
 
 const BASE_URL = 'https://basavamart.in/';
 
@@ -444,22 +445,41 @@ const Category = ({navigation}) => {
 
   console.log(brand, brandName);
 
-  const handleSelection = subcategory => {
-    setSelectedSubcategory(subcategory);
-  };
+const handleSelection = async (subcategory) => {
+  console.log("Selected subcategory:", subcategory);
+  setSelectedSubcategory(subcategory);
+  try {
+    const response = await api.get(`/product/subcategory/${subcategory._id}`);
+    console.log("response products by subcategory............................", response);
 
-  useEffect(() => {
-    if (selectedCategory && selectedSubcategory) {
-      navigation.navigate('FilteredProducts', {
-        brand,
-        category: selectedCategory?._id,
-        subcategory: selectedSubcategory?._id,
-        brandName,
-        categoryName: selectedCategory?.name,
-        subcategoryName: selectedSubcategory?.name,
-      });
+    const products = response.data?.products || [];
+
+    if (products.length > 0) {
+      const firstProduct = products[0];
+      navigation.navigate('ProductDetails', { productId: firstProduct._id });
+    } else {
+      console.log("No products found for this subcategory");
+      // show an alert or toast if you want
     }
-  }, [selectedSubcategory]);
+  } catch (error) {
+    console.log("Error fetching products:", error);
+  }
+};
+
+
+
+  // useEffect(() => {
+  //   if (selectedCategory && selectedSubcategory) {
+  //     navigation.navigate('FilteredProducts', {
+  //       brand,
+  //       category: selectedCategory?._id,
+  //       subcategory: selectedSubcategory?._id,
+  //       brandName,
+  //       categoryName: selectedCategory?.name,
+  //       subcategoryName: selectedSubcategory?.name,
+  //     });
+  //   }
+  // }, [selectedSubcategory]);
 
   const fetchCategories = async () => {
     try {
@@ -493,9 +513,22 @@ const Category = ({navigation}) => {
     }
   };
 
+  const [product , setProduct] = useState([]);
+
+  const fetchProductByBrandCat = async() =>{
+      try {
+        const response = await api.get(`/product/subcategory/${selectedSubcategory?._id}`);
+      console.log("response product............................", response);
+      setProduct(response.data);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
   useEffect(() => {
     fetchCategories();
     fetchSubcategories();
+    fetchProductByBrandCat()
   }, []);
 
   useEffect(() => {

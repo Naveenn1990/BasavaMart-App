@@ -1168,6 +1168,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginTop: 5,
     textTransform: "capitalize",
+    width: "100%",
+    textAlign: "center",
   },
   orderRightSection: {
     flex: 1,

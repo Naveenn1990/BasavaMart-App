@@ -28,7 +28,7 @@ const Cart = () => {
   const [refreshing, setRefreshing] = useState(false);
   const cartItems = useSelector(state => state.cart.items);
 
-  console.log(cartItems,"cartItems........................................")
+  console.log(cartItems, 'cartItems........................................');
 
   const removeItem = async id => {
     const token = await AsyncStorage.getItem('Token');
@@ -141,7 +141,13 @@ const Cart = () => {
         renderItem={renderCartItem}
         keyExtractor={item => item._id}
         ListEmptyComponent={
-          <Text style={styles.emptyCartText}>Your cart is empty</Text>
+          <View>
+            <Image
+              source={require('../assets/cart.png')}
+              style={styles.emptyCartImage}
+            />
+            <Text style={styles.emptyCartText}>Your cart is empty</Text>
+          </View>
         }
         contentContainerStyle={{paddingBottom: 120}}
         refreshControl={
@@ -293,6 +299,13 @@ const styles = StyleSheet.create({
     marginTop: 50,
     fontSize: 18,
     color: '#888',
+  },
+  emptyCartImage: {
+    width: 300,
+    height: 300,
+    resizeMode: 'contain',
+    marginTop: 20,
+    alignSelf: 'center',  
   },
 });
 

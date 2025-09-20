@@ -99,7 +99,8 @@ const MemberEnquiry = () => {
       <View style={styles.itemDetails}>
         <Text style={styles.itemName}>{item.productName}</Text>
         <Text>{item.variant.name}</Text>
-        <Text style={styles.itemPrice}>₹{Math.round(item.totalPrice)}</Text>
+
+        {/* <Text style={styles.itemPrice}>₹{Math.round(item.totalPrice)}</Text> */}
 
         <View style={styles.quantityContainer}>
           <TouchableOpacity
@@ -107,7 +108,9 @@ const MemberEnquiry = () => {
             style={styles.quantityButton}>
             <Text style={styles.quantityButtonText}>-</Text>
           </TouchableOpacity>
+
           <Text style={styles.quantityText}>{item.variant?.qty}</Text>
+
           <TouchableOpacity
             onPress={() => updateQuantity(item._id, item.variant.qty + 1)}
             style={styles.quantityButton}>
@@ -138,7 +141,13 @@ const MemberEnquiry = () => {
         renderItem={renderCartItem}
         keyExtractor={item => item._id}
         ListEmptyComponent={
-          <Text style={styles.emptyCartText}>Your enquiry is empty</Text>
+          <View>
+            <Image
+              source={require('../assets/enquiry.png')}
+              style={styles.emptyCartImage}
+            />
+            <Text style={styles.emptyCartText}>Your enquiry is empty</Text>
+          </View>
         }
         contentContainerStyle={{paddingBottom: 120}}
         refreshControl={
@@ -147,10 +156,10 @@ const MemberEnquiry = () => {
       />
       {cartItems.length > 0 && (
         <View style={styles.bottomSection}>
-          <View style={styles.totalContainer}>
+          {/* <View style={styles.totalContainer}>
             <Text style={styles.totalText}>Total:</Text>
             <Text style={styles.totalPriceText}>₹{calculateTotal()}</Text>
-          </View>
+          </View> */}
           <TouchableOpacity
             style={styles.placeOrderButton}
             onPress={handlePlaceOrder}>
@@ -290,6 +299,13 @@ const styles = StyleSheet.create({
     marginTop: 50,
     fontSize: 18,
     color: '#888',
+  },
+    emptyCartImage: {
+    width: 300,
+    height: 300,
+    resizeMode: 'contain',
+    marginTop: 20,
+    alignSelf: 'center',  
   },
 });
 
